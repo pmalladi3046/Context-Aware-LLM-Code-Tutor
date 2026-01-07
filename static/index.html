@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Context-Aware Code Tutor</title>
+  <style>
+    body { font-family: system-ui; margin: 24px; }
+    textarea { width: 100%; height: 220px; font-family: monospace; }
+    button { margin-top: 12px; padding: 8px 14px; }
+    .panel { margin-top: 18px; padding: 12px; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+
+<h2>Context-Aware Code Tutor</h2>
+
+<textarea id="code">
+def example(x):
+    if x > 0:
+        print("Positive")
+    else:
+        print("Non-positive")
+</textarea>
+
+<br>
+<button onclick="analyze()">Analyze & Explain</button>
+
+<div id="output" class="panel" style="display:none;"></div>
+
+<script>
+async function analyze() {
+  const code = document.getElementById("code").value;
+
+  const res = await fetch("/api/analyze", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ language: "python", code })
+  });
+
+  const data = await res.json();
+  const tutor = data.tutor;
+  const analysis = data.analysis;
+
+  let html = `<h3>Summary</h3><p>${tutor.summary}</p>`;
+
+  html += "<h4>Metrics</h4><pre>" +
+          JSON.stringify(analysis.metrics, null, 2) +
+          "</pre>";
+
+  html += "<h4>Issues & Edge Cases</h4><ul>";
+  tutor.issues.forEach(i => html += `<li>${i}</li>`);
+  html += "</ul>";
+
+  html += "<h4>Suggested Improvements</h4><ul>";
+  tutor.improvements.forEach(i => html += `<li>${i}</li>`);
+  html += "</ul>";
+
+  html += `<h4>Quiz</h4><b>Q:</b> ${tutor.quiz.question}<br>
+           <b>A:</b> ${tutor.quiz.answer}`;
+
+  const out = document.getElementById("output");
+  out.innerHTML = html;
+  out.style.display = "block";
+}
+</script>
+
+</body>
+</html>
